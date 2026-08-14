@@ -282,3 +282,60 @@ h5 {
   color: var(--olive);
   margin-bottom: 0.4rem;
 }
+
+/* ===== Tabla con scroll horizontal ===== */
+.tabla-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ===== Móvil ===== */
+@media (max-width: 640px) {
+  header {
+    padding: 0.6rem 0.9rem;
+  }
+
+  header h1 {
+    font-size: 1rem;
+  }
+
+  #root > section {
+    margin: 0.9rem;
+    padding: 1.1rem;
+  }
+
+  .formulario-autenticacion {
+    margin: 2rem 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  .menu-hamburguesa > button {
+    min-height: 40px;
+  }
+
+  section ul li {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  section ul li button:first-of-type {
+    margin-left: auto;
+  }
+
+  #CalendarSection section {
+    padding: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 0.45rem 0.5rem;
+  }
+}

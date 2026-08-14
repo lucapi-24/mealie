@@ -141,32 +141,34 @@ export function CalendarioSemanal() {
                 <p>Cargando...</p>
             ) : (
                 <>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th></th>
-                                {DIAS.map((dia, indice) => (
-                                    <th
-                                        key={dia}
-                                        className={!modoEdicion ? 'celda-clicable' : undefined}
-                                        onClick={!modoEdicion ? () => setSlotSeleccionado({ day: indice }) : undefined}
-                                    >
-                                        {dia}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th>Comida</th>
-                                {plan.map((fila) => renderCelda(fila, 'comida'))}
-                            </tr>
-                            <tr>
-                                <th>Cena</th>
-                                {plan.map((fila) => renderCelda(fila, 'cena'))}
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div className="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    {DIAS.map((dia, indice) => (
+                                        <th
+                                            key={dia}
+                                            className={!modoEdicion ? 'celda-clicable' : undefined}
+                                            onClick={!modoEdicion ? () => setSlotSeleccionado({ day: indice }) : undefined}
+                                        >
+                                            {dia}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>Comida</th>
+                                    {plan.map((fila) => renderCelda(fila, 'comida'))}
+                                </tr>
+                                <tr>
+                                    <th>Cena</th>
+                                    {plan.map((fila) => renderCelda(fila, 'cena'))}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                     <datalist id="tipos-comida">
                         {TIPOS_DE_COMIDA.map((tipo) => (
                             <option key={tipo} value={tipo} />
