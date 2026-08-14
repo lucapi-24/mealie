@@ -1,66 +1,62 @@
-import { useState } from 'react'
-import './App.css'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { ListaProductos } from './hooks/testSupba.jsx';
+import { FormularioAutenticacion } from './components/formularioAutenticacion.jsx';
+import { AñadirProducto } from './components/productForm.jsx';
+import { CalendarioSemanal } from './components/calendarioSemanal.jsx';
+import { RecetasSeccion } from './components/recetasSeccion.jsx';
+import { MenuHamburguesa } from './components/menuHamburguesa.jsx';
+import { GestionUsuario } from './components/gestionUsuario.jsx';
+import { supabase } from './supabaseClient';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [sesion, setSesion] = useState(null);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSesion(session);
+      setCargando(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSesion(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (cargando) {
+    return <p>Cargando...</p>;
+  }
+
+  if (!sesion) {
+    return <FormularioAutenticacion />;
+  }
 
   return (
     <>
       <header>
-        <h1>My App</h1>
+        <h1>mi-tracker-comida</h1>
+        <MenuHamburguesa />
       </header>
 
-      <section id="CalendarSection">
-        <p>Calendar</p>
-        <table>
-          <tr>
-            <th>Día</th>
-            <th>Comida</th>
-            <th>Cena</th>
-          </tr>
-          <tr>
-            <th>Lunes</th>
-            <th>Legumbres</th>
-            <th>Huevos</th>
-          </tr>
-          <tr>
-            <th>Martes</th>
-            <th>Carne</th>
-            <th>Wrap</th>
-          </tr>
-          <tr>
-            <th>Miércoles</th>
-            <th>Arroz</th>
-            <th>Pescado</th>
-          </tr>
-          <tr>
-            <th>Jueves</th>
-            <th>Pasta</th>
-            <th>Patata/tortilla</th>
-          </tr>
-          <tr>
-            <th>Viernes</th>
-            <th>Legumres/guiso</th>
-            <th>Huevos/quesadilla</th>
-          </tr>
-          <tr>
-            <th>Sábado</th>
-            <th>Carne</th>
-            <th>Fideos</th>
-          </tr>
-          <tr>
-            <th>Domingo</th>
-            <th>Arroz/guiso</th>
-            <th>Crema</th>
-          </tr>
-        </table> 
-      </section>
-
-      <section id="today">
-        Today
-      </section>
-        
-      <section id="spacer"></section>
+      <Routes>
+        <Route path="/" element={<CalendarioSemanal />} />
+        <Route
+          path="/inventario"
+          element={
+            <section>
+              <ListaProductos />
+              <AñadirProducto />
+            </section>
+          }
+        />
+        <Route path="/recetas" element={<RecetasSeccion />} />
+        <Route path="/cuenta" element={<GestionUsuario sesion={sesion} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   )
 }
