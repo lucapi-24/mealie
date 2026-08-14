@@ -14,6 +14,7 @@ const PLAN_POR_DEFECTO = [
 ];
 
 export function CalendarioSemanal() {
+    const hoy = (new Date().getDay() + 6) % 7;
     const [plan, setPlan] = useState([]);
     const [recetas, setRecetas] = useState([]);
     const [cargando, setCargando] = useState(true);
@@ -24,6 +25,8 @@ export function CalendarioSemanal() {
     const [slotSeleccionado, setSlotSeleccionado] = useState(null);
 
     useEffect(() => {
+        const hoyLocal = (new Date().getDay() + 6) % 7;
+
         async function cargarTodo() {
             const [planRes, recetasRes] = await Promise.all([
                 supabase.from('plan_semanal').select('*'),
@@ -53,6 +56,7 @@ export function CalendarioSemanal() {
 
             setPlan(dataPlan.length > 0 ? [...dataPlan].sort((a, b) => a.day - b.day) : PLAN_POR_DEFECTO);
             setRecetas(dataRecetas ?? []);
+            setSlotSeleccionado({ day: hoyLocal });
             setCargando(false);
         }
 
@@ -97,12 +101,19 @@ export function CalendarioSemanal() {
         return recetas.find((r) => r.id === id);
     };
 
+    const clasesDia = (indice) => {
+        const clases = [];
+        if (indice === hoy) clases.push('hoy');
+        if (!modoEdicion) clases.push('celda-clicable');
+        return clases.join(' ') || undefined;
+    };
+
     const renderCelda = (fila, tipo) => {
         if (!modoEdicion) {
             return (
                 <td
                     key={fila.day}
-                    className="celda-clicable"
+                    className={fila.day === hoy ? 'hoy' : undefined}
                     onClick={() => setSlotSeleccionado({ day: fila.day, tipo })}
                 >
                     {fila[tipo]}
@@ -146,15 +157,16 @@ export function CalendarioSemanal() {
                             <thead>
                                 <tr>
                                     <th></th>
-                                    {DIAS.map((dia, indice) => (
-                                        <th
-                                            key={dia}
-                                            className={!modoEdicion ? 'celda-clicable' : undefined}
-                                            onClick={!modoEdicion ? () => setSlotSeleccionado({ day: indice }) : undefined}
-                                        >
-                                            {dia}
-                                        </th>
-                                    ))}
+                                {DIAS.map((dia, indice) => (
+                                    <th
+                                        key={dia}
+                                        className={clasesDia(indice)}
+                                        onClick={!modoEdicion ? () => setSlotSeleccionado({ day: indice }) : undefined}
+                                    >
+                                        {dia}
+                                        {indice === hoy && ' (hoy)'}
+                                    </th>
+                                ))}
                                 </tr>
                             </thead>
                             <tbody>
@@ -206,7 +218,10 @@ export function CalendarioSemanal() {
 
                     {slotSeleccionado && (
                         <section>
-                            <h3>{DIAS[slotSeleccionado.day]}</h3>
+                            <h3>
+                                {DIAS[slotSeleccionado.day]}
+                                {slotSeleccionado.day === hoy && ' (hoy)'}
+                            </h3>
                             <button onClick={() => setSlotSeleccionado(null)}>Cerrar</button>
                             {slotSeleccionado.tipo ? (
                                 <RecetaDetalle
