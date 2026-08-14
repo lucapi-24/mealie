@@ -5,6 +5,7 @@ const OPCIONES = [
     { ruta: '/', etiqueta: 'Plan semanal' },
     { ruta: '/inventario', etiqueta: 'Inventario' },
     { ruta: '/recetas', etiqueta: 'Recetas' },
+    { ruta: '/hogar', etiqueta: 'Hogar' },
     { ruta: '/cuenta', etiqueta: 'Mi cuenta' },
 ];
 

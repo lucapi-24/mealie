@@ -7,12 +7,16 @@ import { CalendarioSemanal } from './components/calendarioSemanal.jsx';
 import { RecetasSeccion } from './components/recetasSeccion.jsx';
 import { MenuHamburguesa } from './components/menuHamburguesa.jsx';
 import { GestionUsuario } from './components/gestionUsuario.jsx';
+import { HogarSetup } from './components/hogarSetup.jsx';
+import { GestionHogar } from './components/gestionHogar.jsx';
 import { supabase } from './supabaseClient';
 import './App.css';
 
 function App() {
   const [sesion, setSesion] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [hogarId, setHogarId] = useState(null);
+  const [hogarListo, setHogarListo] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -27,12 +31,43 @@ function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  if (cargando) {
+  useEffect(() => {
+    let activo = true;
+
+    async function cargarHogar() {
+      let id = null;
+      if (sesion) {
+        const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
+        id = data?.hogar_id ?? null;
+      }
+      if (activo) {
+        setHogarId(id);
+        setHogarListo(true);
+      }
+    }
+
+    cargarHogar();
+    return () => {
+      activo = false;
+    };
+  }, [sesion]);
+
+  const refrescarHogar = async () => {
+    const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
+    setHogarId(data?.hogar_id ?? null);
+    setHogarListo(true);
+  };
+
+  if (cargando || !hogarListo) {
     return <p>Cargando...</p>;
   }
 
   if (!sesion) {
     return <FormularioAutenticacion />;
+  }
+
+  if (!hogarId) {
+    return <HogarSetup onListo={refrescarHogar} />;
   }
 
   return (
@@ -43,7 +78,7 @@ function App() {
       </header>
 
       <Routes>
-        <Route path="/" element={<CalendarioSemanal />} />
+        <Route path="/" element={<CalendarioSemanal hogarId={hogarId} />} />
         <Route
           path="/inventario"
           element={
@@ -53,7 +88,8 @@ function App() {
             </section>
           }
         />
-        <Route path="/recetas" element={<RecetasSeccion />} />
+        <Route path="/recetas" element={<RecetasSeccion hogarId={hogarId} />} />
+        <Route path="/hogar" element={<GestionHogar hogarId={hogarId} usuarioId={sesion.user.id} onHogarCambio={refrescarHogar} />} />
         <Route path="/cuenta" element={<GestionUsuario sesion={sesion} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

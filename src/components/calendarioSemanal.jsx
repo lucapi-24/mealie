@@ -13,7 +13,7 @@ const PLAN_POR_DEFECTO = [
     { day: 6, comida: 'Arroz/guiso', cena: 'Crema' },
 ];
 
-export function CalendarioSemanal() {
+export function CalendarioSemanal({ hogarId }) {
     const hoy = (new Date().getDay() + 6) % 7;
     const [plan, setPlan] = useState([]);
     const [recetas, setRecetas] = useState([]);
@@ -26,6 +26,7 @@ export function CalendarioSemanal() {
 
     useEffect(() => {
         const hoyLocal = (new Date().getDay() + 6) % 7;
+        const planInicial = PLAN_POR_DEFECTO.map((fila) => ({ ...fila, hogar_id: hogarId }));
 
         async function cargarTodo() {
             const [planRes, recetasRes] = await Promise.all([
@@ -48,20 +49,20 @@ export function CalendarioSemanal() {
             if (dataPlan.length === 0) {
                 const { error: seedError } = await supabase
                     .from('plan_semanal')
-                    .upsert(PLAN_POR_DEFECTO, { onConflict: 'user_id,day' });
+                    .upsert(planInicial, { onConflict: 'hogar_id,day' });
                 if (seedError) {
                     console.error('Error creando el plan inicial:', seedError);
                 }
             }
 
-            setPlan(dataPlan.length > 0 ? [...dataPlan].sort((a, b) => a.day - b.day) : PLAN_POR_DEFECTO);
+            setPlan(dataPlan.length > 0 ? [...dataPlan].sort((a, b) => a.day - b.day) : planInicial);
             setRecetas(dataRecetas ?? []);
             setSlotSeleccionado({ day: hoyLocal });
             setCargando(false);
         }
 
         cargarTodo();
-    }, []);
+    }, [hogarId]);
 
     const actualizarCelda = (day, campo, valor) => {
         setPlan((prev) => prev.map((fila) => (fila.day === day ? { ...fila, [campo]: valor } : fila)));
@@ -83,7 +84,7 @@ export function CalendarioSemanal() {
     const guardarCambios = async () => {
         setGuardando(true);
         setEstadoGuardado(null);
-        const { error } = await supabase.from('plan_semanal').upsert(plan, { onConflict: 'user_id,day' });
+        const { error } = await supabase.from('plan_semanal').upsert(plan, { onConflict: 'hogar_id,day' });
         setGuardando(false);
         if (error) {
             setEstadoGuardado(error.message);

@@ -14,7 +14,7 @@ const FORMULARIO_VACIO = {
     raciones: '',
 };
 
-export function RecetasSeccion() {
+export function RecetasSeccion({ hogarId }) {
     const [recetas, setRecetas] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [editandoId, setEditandoId] = useState(null);
@@ -41,6 +41,7 @@ export function RecetasSeccion() {
     const guardarReceta = async (e) => {
         e.preventDefault();
         const payload = {
+            hogar_id: hogarId,
             title: formulario.titulo.trim(),
             tipo: formulario.tipo || null,
             ingredients: aLista(formulario.ingredientes),

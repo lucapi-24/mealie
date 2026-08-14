@@ -293,6 +293,18 @@ h5 {
   margin-bottom: 0.4rem;
 }
 
+.codigo-hogar {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  padding: 0.5rem 0.85rem;
+  background: var(--ash);
+  border-radius: 0.5rem;
+  color: var(--charcoal);
+}
+
 /* ===== Tabla con scroll horizontal ===== */
 .tabla-scroll {
   overflow-x: auto;
