@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
 export function HogarSetup({ onListo }) {
@@ -7,33 +7,61 @@ export function HogarSetup({ onListo }) {
     const [error, setError] = useState(null);
     const [ocupado, setOcupado] = useState(false);
 
+    useEffect(() => {
+        let activo = true;
+        async function comprobar() {
+            const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
+            if (activo && data?.hogar_id) {
+                onListo();
+            }
+        }
+        comprobar();
+        return () => {
+            activo = false;
+        };
+    }, [onListo]);
+
     const crearHogar = async () => {
         setError(null);
         setOcupado(true);
-        const { error } = await supabase.rpc('crear_hogar', {
-            nombre: nombre.trim() || null,
-        });
-        if (error) {
-            setError(error.message);
+        try {
+            const { error } = await supabase.rpc('crear_hogar', {
+                nombre: nombre.trim() || null,
+            });
+            if (error) {
+                if (/ya perteneces/i.test(error.message)) {
+                    onListo();
+                    return;
+                }
+                setError(error.message);
+                return;
+            }
+            onListo();
+        } finally {
             setOcupado(false);
-            return;
         }
-        onListo();
     };
 
     const unirse = async (e) => {
         e.preventDefault();
         setError(null);
         setOcupado(true);
-        const { error } = await supabase.rpc('unirse_a_hogar', {
-            codigo_hogar: codigo.trim().toUpperCase(),
-        });
-        if (error) {
-            setError(error.message);
+        try {
+            const { error } = await supabase.rpc('unirse_a_hogar', {
+                codigo_hogar: codigo.trim().toUpperCase(),
+            });
+            if (error) {
+                if (/ya perteneces/i.test(error.message)) {
+                    onListo();
+                    return;
+                }
+                setError(error.message);
+                return;
+            }
+            onListo();
+        } finally {
             setOcupado(false);
-            return;
         }
-        onListo();
     };
 
     return (

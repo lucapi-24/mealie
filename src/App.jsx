@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ListaProductos } from './hooks/testSupba.jsx';
 import { FormularioAutenticacion } from './components/formularioAutenticacion.jsx';
@@ -52,11 +52,11 @@ function App() {
     };
   }, [sesion]);
 
-  const refrescarHogar = async () => {
+  const refrescarHogar = useCallback(async () => {
     const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
     setHogarId(data?.hogar_id ?? null);
     setHogarListo(true);
-  };
+  }, []);
 
   if (cargando || !hogarListo) {
     return <p>Cargando...</p>;
