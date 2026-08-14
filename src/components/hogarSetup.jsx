@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
-export function HogarSetup({ onListo }) {
+export function HogarSetup({ email, onListo }) {
     const [nombre, setNombre] = useState('');
     const [codigo, setCodigo] = useState('');
     const [error, setError] = useState(null);
@@ -10,7 +10,11 @@ export function HogarSetup({ onListo }) {
     useEffect(() => {
         let activo = true;
         async function comprobar() {
-            const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
+            const { data } = await supabase
+                .from('hogar_miembros')
+                .select('hogar_id')
+                .limit(1)
+                .maybeSingle();
             if (activo && data?.hogar_id) {
                 onListo();
             }
@@ -21,6 +25,15 @@ export function HogarSetup({ onListo }) {
         };
     }, [onListo]);
 
+    const verificarMembresia = async () => {
+        const { data } = await supabase
+            .from('hogar_miembros')
+            .select('hogar_id')
+            .limit(1)
+            .maybeSingle();
+        return data?.hogar_id ?? null;
+    };
+
     const crearHogar = async () => {
         setError(null);
         setOcupado(true);
@@ -29,11 +42,12 @@ export function HogarSetup({ onListo }) {
                 nombre: nombre.trim() || null,
             });
             if (error) {
-                if (/ya perteneces/i.test(error.message)) {
+                console.error('Error crear_hogar:', error);
+                if (await verificarMembresia()) {
                     onListo();
                     return;
                 }
-                setError(error.message);
+                setError(error.details || error.message || 'Error inesperado al crear el hogar (código ' + error.code + ')');
                 return;
             }
             onListo();
@@ -51,11 +65,12 @@ export function HogarSetup({ onListo }) {
                 codigo_hogar: codigo.trim().toUpperCase(),
             });
             if (error) {
-                if (/ya perteneces/i.test(error.message)) {
+                console.error('Error unirse_a_hogar:', error);
+                if (await verificarMembresia()) {
                     onListo();
                     return;
                 }
-                setError(error.message);
+                setError(error.details || error.message || 'Error inesperado al unirte al hogar (código ' + error.code + ')');
                 return;
             }
             onListo();
@@ -67,6 +82,12 @@ export function HogarSetup({ onListo }) {
     return (
         <div className="formulario-autenticacion">
             <h2>Tu hogar</h2>
+            <p>
+                Conectado como <strong>{email}</strong>
+            </p>
+            <button className="btn-secundario" onClick={() => supabase.auth.signOut()}>
+                No eres tú, cerrar sesión
+            </button>
             <p>Para sincronizar el plan semanal y las recetas, necesitas un hogar.</p>
             {error && <p className="mensaje-error">{error}</p>}
 

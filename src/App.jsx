@@ -37,7 +37,11 @@ function App() {
     async function cargarHogar() {
       let id = null;
       if (sesion) {
-        const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
+        const { data } = await supabase
+          .from('hogar_miembros')
+          .select('hogar_id')
+          .limit(1)
+          .maybeSingle();
         id = data?.hogar_id ?? null;
       }
       if (activo) {
@@ -53,7 +57,11 @@ function App() {
   }, [sesion]);
 
   const refrescarHogar = useCallback(async () => {
-    const { data } = await supabase.from('hogar_miembros').select('hogar_id').maybeSingle();
+    const { data } = await supabase
+      .from('hogar_miembros')
+      .select('hogar_id')
+      .limit(1)
+      .maybeSingle();
     setHogarId(data?.hogar_id ?? null);
     setHogarListo(true);
   }, []);
@@ -67,7 +75,7 @@ function App() {
   }
 
   if (!hogarId) {
-    return <HogarSetup onListo={refrescarHogar} />;
+    return <HogarSetup email={sesion.user.email} onListo={refrescarHogar} />;
   }
 
   return (
